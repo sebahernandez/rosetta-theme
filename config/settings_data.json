@@ -148,6 +148,11 @@
         "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
         "disabled": false,
         "settings": {}
+      },
+      "6174324309569838175": {
+        "type": "shopify://apps/smile-io/blocks/smile-shopify-app/2fae4e25-1841-4ea2-bc02-bd548478c4f6",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_schemes": {
@@ -164,7 +169,7 @@
       },
       "scheme-2": {
         "settings": {
-          "background": "#FFFFFF",
+          "background": "#ffffff",
           "background_gradient": "",
           "text": "#000000",
           "button": "#ff71db",
@@ -219,10 +224,10 @@
       },
       "scheme-76159230-694a-42ae-993a-c7adf2564efc": {
         "settings": {
-          "background": "#FF71DB",
+          "background": "#ff71db",
           "background_gradient": "",
-          "text": "#FFFFFF",
-          "button": "#FF71DB",
+          "text": "#ffffff",
+          "button": "#ff71db",
           "button_label": "#eff0f5",
           "secondary_button_label": "rgba(0,0,0,0)",
           "shadow": "rgba(0,0,0,0)"
