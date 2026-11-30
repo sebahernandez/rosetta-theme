@@ -75,7 +75,7 @@
           "settings": {
             "label": "Club del ahorro",
             "prefix": "Hasta",
-            "highlight": "20%",
+            "highlight": "10%",
             "suffix": "menos",
             "caption": "En productos seleccionados"
           }
