@@ -21,7 +21,7 @@
     badRequest: 'Revisa que tus datos estén correctos e intenta de nuevo.',
     forbidden: 'No pudimos procesar tu registro en este momento. Intenta más tarde.',
     notFound: 'Esta promoción no está disponible en este momento.',
-    conflict: 'Este correo ya está registrado en el Club Rosetta.',
+    conflict: 'Este correo ya está registrado y ya recibió su cupón de bienvenida. El cupón es válido una sola vez por correo.',
     rateLimit: 'Hiciste demasiados intentos. Espera unos minutos e intenta de nuevo.',
     server: 'Tuvimos un problema de nuestro lado. Intenta de nuevo en unos minutos.',
     unknown: 'Ocurrió un error inesperado. Intenta de nuevo.',
@@ -66,6 +66,13 @@
 
   // ---------- Response helpers ----------
 
+  // The coupon only ever comes in `couponCode`. Other keys such as `code`
+  // carry API error identifiers (e.g. "already_registered"), never coupons.
+  const getCouponCode = (body) => {
+    const coupon = body && body.couponCode;
+    return typeof coupon === 'string' && coupon.trim() ? coupon.trim() : null;
+  };
+
   const readBody = async (response) => {
     const text = await response.text().catch((error) => {
       log.warn('Could not read response body.', error);
@@ -95,7 +102,6 @@
     }
     if (status === 401 || status === 403) return MESSAGES.forbidden;
     if (status === 404) return MESSAGES.notFound;
-    if (status === 409) return MESSAGES.conflict;
     if (status === 429) return MESSAGES.rateLimit;
     if (status >= 500) return MESSAGES.server;
     return MESSAGES.unknown;
@@ -185,16 +191,25 @@
     }
 
     const body = await readBody(response);
-    if (!response.ok) {
-      throw new SubmitError(
-        userMessageForStatus(response.status, body),
-        `API responded ${response.status} ${response.statusText}.`,
-        { endpoint, status: response.status, serverMessage: serverMessage(body), body }
+
+    if (response.ok) return { code: getCouponCode(body), body };
+
+    // The email already got its coupon: never show a coupon again.
+    if (response.status === 409) {
+      const error = new SubmitError(
+        MESSAGES.conflict,
+        'Email already registered in this form (409).',
+        { endpoint, status: 409, apiCode: body.code, serverMessage: serverMessage(body) }
       );
+      error.alreadyRegistered = true;
+      throw error;
     }
 
-    const code = typeof body?.couponCode === 'string' ? body.couponCode.trim() : '';
-    return { code: code || null, body };
+    throw new SubmitError(
+      userMessageForStatus(response.status, body),
+      `API responded ${response.status} ${response.statusText}.`,
+      { endpoint, status: response.status, serverMessage: serverMessage(body), body }
+    );
   };
 
   // ---------- Clipboard ----------
@@ -320,7 +335,12 @@
         successStep.hidden = false;
         copyBtn.focus();
       } catch (error) {
-        if (error instanceof SubmitError) {
+        if (error instanceof SubmitError && error.alreadyRegistered) {
+          // Expected business case, not a failure: stop offering the popup.
+          writeState({ subscribed: true });
+          log.warn(error.message, error.details);
+          showError(error.userMessage, 'email');
+        } else if (error instanceof SubmitError) {
           log.error(error.message, error.details);
           showError(error.userMessage);
         } else {
