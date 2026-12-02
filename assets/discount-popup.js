@@ -66,21 +66,6 @@
 
   // ---------- Response helpers ----------
 
-  // The API response shape is not documented: look for the first string value
-  // under a key that looks like a discount code, at any depth.
-  const CODE_KEY = /^(code|codigo|discountcode|couponcode|coupon|cupon|codigodescuento)$/i;
-  const findCode = (value, depth = 0) => {
-    if (!value || typeof value !== 'object' || depth > 4) return null;
-    for (const [key, entry] of Object.entries(value)) {
-      if (CODE_KEY.test(key) && typeof entry === 'string' && entry.trim()) return entry.trim();
-    }
-    for (const entry of Object.values(value)) {
-      const nested = findCode(entry, depth + 1);
-      if (nested) return nested;
-    }
-    return null;
-  };
-
   const readBody = async (response) => {
     const text = await response.text().catch((error) => {
       log.warn('Could not read response body.', error);
@@ -200,11 +185,6 @@
     }
 
     const body = await readBody(response);
-    const code = findCode(body);
-
-    // Some APIs answer "already subscribed" with the existing code: show it.
-    if (code && (response.ok || response.status === 409)) return { code };
-
     if (!response.ok) {
       throw new SubmitError(
         userMessageForStatus(response.status, body),
@@ -213,7 +193,8 @@
       );
     }
 
-    return { code: null, body };
+    const code = typeof body?.couponCode === 'string' ? body.couponCode.trim() : '';
+    return { code: code || null, body };
   };
 
   // ---------- Clipboard ----------
