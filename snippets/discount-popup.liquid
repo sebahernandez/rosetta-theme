@@ -1,0 +1,494 @@
+{% comment %}
+  Discount popup (10% off next purchase).
+  Rendered only on the home page from layout/theme.liquid.
+  Behavior lives in assets/discount-popup.js.
+{% endcomment %}
+
+<script src="{{ 'discount-popup.js' | asset_url }}" defer="defer"></script>
+
+<style>
+  .discount-popup {
+    --dp-bg: #faf6f0;
+    --dp-text: #1a1a1a;
+    --dp-muted: #5c5258;
+    --dp-accent: #ff74d9;
+    --dp-btn-bg: #1a1a1a;
+    --dp-btn-text: #ffffff;
+    --dp-success: #6bf78f;
+    --dp-error: #c62828;
+    --dp-border: #d9d0c7;
+    --dp-radius: 20px;
+
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(92vw, 920px);
+    height: fit-content;
+    max-height: min(92dvh, 680px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--dp-radius);
+    background: var(--dp-bg);
+    color: var(--dp-text);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  }
+
+  .discount-popup::backdrop {
+    background: rgba(26, 26, 26, 0.6);
+  }
+
+  .discount-popup[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    animation: discount-popup-in 0.25s ease-out;
+  }
+
+  @keyframes discount-popup-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .discount-popup[open] { animation: none; }
+  }
+
+  .discount-popup__media {
+    position: relative;
+    min-height: 100%;
+    background: #efe7dd;
+  }
+
+  .discount-popup__media img,
+  .discount-popup__media svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .discount-popup__body {
+    max-height: min(92dvh, 680px);
+    overflow-y: auto;
+    padding: 2.8rem 2.8rem 2.4rem;
+  }
+
+  .discount-popup__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--dp-text);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .discount-popup__close:focus-visible,
+  .discount-popup__submit:focus-visible,
+  .discount-popup__copy:focus-visible {
+    outline: 2px solid var(--dp-accent);
+    outline-offset: 2px;
+  }
+
+  .discount-popup__eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dp-accent);
+  }
+
+  .discount-popup__title {
+    margin: 0 0 0.6rem;
+    font-size: clamp(2.4rem, 3vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--dp-text);
+  }
+
+  .discount-popup__text {
+    margin: 0 0 2rem;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: var(--dp-muted);
+  }
+
+  .discount-popup__form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  .discount-popup__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .discount-popup__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .discount-popup__label,
+  .discount-popup__legend {
+    padding: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--dp-text);
+  }
+
+  .discount-popup__input {
+    width: 100%;
+    min-height: 4.4rem;
+    padding: 0 1.4rem;
+    border: 1px solid var(--dp-border);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--dp-text);
+    font: inherit;
+    font-size: 1.5rem;
+  }
+
+  .discount-popup__input:focus {
+    outline: none;
+    border-color: var(--dp-text);
+    box-shadow: 0 0 0 2px rgba(255, 116, 217, 0.35);
+  }
+
+  .discount-popup__input[aria-invalid='true'],
+  .discount-popup__option input[aria-invalid='true'] {
+    border-color: var(--dp-error);
+  }
+
+  .discount-popup__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .discount-popup__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .discount-popup__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .discount-popup__option input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    border: 1.5px solid var(--dp-text);
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .discount-popup__option input::before {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--dp-text);
+    transform: scale(0);
+    transition: transform 0.15s ease;
+  }
+
+  .discount-popup__option input:checked::before {
+    transform: scale(1);
+  }
+
+  .discount-popup__option input:focus-visible {
+    outline: 2px solid var(--dp-accent);
+    outline-offset: 2px;
+  }
+
+  .discount-popup__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-size: 1.3rem;
+    line-height: 1.4;
+    color: var(--dp-muted);
+    cursor: pointer;
+  }
+
+  .discount-popup__consent input {
+    flex-shrink: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    margin: 0;
+    accent-color: var(--dp-text);
+  }
+
+  .discount-popup__submit,
+  .discount-popup__copy {
+    min-height: 4.8rem;
+    padding: 0 2.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--dp-btn-bg);
+    color: var(--dp-btn-text);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .discount-popup__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .discount-popup__error {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--dp-error);
+  }
+
+  .discount-popup__error:empty {
+    display: none;
+  }
+
+  .discount-popup__success {
+    text-align: center;
+  }
+
+  .discount-popup__code-box {
+    display: flex;
+    align-items: stretch;
+    gap: 0.8rem;
+    margin: 2rem 0 1.2rem;
+  }
+
+  .discount-popup__code {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 4.8rem;
+    padding: 0 1.4rem;
+    border: 2px dashed var(--dp-text);
+    border-radius: 12px;
+    background: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    word-break: break-all;
+    user-select: all;
+  }
+
+  .discount-popup__copy.is-copied {
+    background: var(--dp-success);
+    color: var(--dp-text);
+  }
+
+  .discount-popup [hidden] {
+    display: none !important;
+  }
+
+  /* Stacked layout (image on top) below desktop: the portrait desktop image
+     gets cropped in a narrow two-column dialog. */
+  @media (max-width: 989px) {
+    .discount-popup {
+      width: min(92vw, 600px);
+      max-height: 92dvh;
+    }
+
+    .discount-popup[open] {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      overflow-y: auto;
+    }
+
+    /* Explicit height for the SVG placeholder: a box with only absolute
+       children collapses to 0 inside the scrollable grid. */
+    .discount-popup__media {
+      min-height: 0;
+      height: clamp(160px, 26vh, 240px);
+    }
+
+    /* Real image stays in flow so the row takes its natural height. */
+    .discount-popup__media:has(picture) {
+      height: auto;
+    }
+
+    .discount-popup__media img {
+      position: static;
+      display: block;
+      height: auto;
+    }
+
+    .discount-popup__body {
+      max-height: none;
+      overflow: visible;
+      padding: 2.4rem 2.8rem 2.8rem;
+    }
+  }
+
+  @media (max-width: 749px) {
+    /* Left side keeps the logo in the mobile image visible. */
+    .discount-popup__close {
+      right: auto;
+      left: 1rem;
+    }
+
+    .discount-popup__body {
+      padding: 2rem 1.6rem 2.4rem;
+    }
+
+    .discount-popup__form {
+      grid-template-columns: 1fr;
+    }
+
+    .discount-popup__code-box {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<dialog
+  class="discount-popup"
+  id="DiscountPopup"
+  data-discount-popup
+  data-endpoint="https://club.rosettamarketgroup.com/api/v1/formularios/registro-qr-10-rosetta/suscripciones"
+  aria-labelledby="DiscountPopupTitle"
+>
+  <button class="discount-popup__close" type="button" data-discount-popup-close aria-label="Cerrar">
+    &times;
+  </button>
+
+  {%- liquid
+    # Images live in Shopify admin > Content > Files (folder "modal").
+    assign popup_img_desktop = images['Rosetta-modal-escritorio.webp']
+    assign popup_img_mobile = images['rosetta-modal-movil.webp']
+    assign popup_img_fallback = popup_img_desktop
+    if popup_img_fallback == blank
+      assign popup_img_fallback = popup_img_mobile
+    endif
+  -%}
+  <div class="discount-popup__media">
+    {%- if popup_img_fallback != blank -%}
+      <picture>
+        {%- if popup_img_mobile != blank -%}
+          <source
+            media="(max-width: 989px)"
+            srcset="{{ popup_img_mobile | image_url: width: 750 }} 750w, {{ popup_img_mobile | image_url: width: 1100 }} 1100w, {{ popup_img_mobile | image_url: width: 1500 }} 1500w"
+            sizes="min(92vw, 600px)"
+            width="{{ popup_img_mobile.width }}"
+            height="{{ popup_img_mobile.height }}"
+          >
+        {%- endif -%}
+        {{
+          popup_img_fallback
+          | image_url: width: 1086
+          | image_tag: widths: '460, 690, 920, 1086', sizes: '(min-width: 750px) 460px, 92vw', alt: '', loading: 'eager', fetchpriority: 'low', class: 'discount-popup__img'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  <div class="discount-popup__body">
+    <div data-discount-popup-step="form">
+      <p class="discount-popup__eyebrow">Club Rosetta</p>
+      <h2 class="discount-popup__title" id="DiscountPopupTitle">10% de descuento en tu próxima compra</h2>
+      <p class="discount-popup__text">Déjanos tus datos y recibe tu código al instante.</p>
+
+      <form class="discount-popup__form" data-discount-popup-form novalidate>
+        <div class="discount-popup__field">
+          <label class="discount-popup__label" for="DiscountPopupFirstName">Nombre</label>
+          <input class="discount-popup__input" id="DiscountPopupFirstName" name="firstName" type="text" autocomplete="given-name" required>
+        </div>
+
+        <div class="discount-popup__field">
+          <label class="discount-popup__label" for="DiscountPopupLastName">Apellido</label>
+          <input class="discount-popup__input" id="DiscountPopupLastName" name="lastName" type="text" autocomplete="family-name" required>
+        </div>
+
+        <fieldset class="discount-popup__field discount-popup__field--full discount-popup__fieldset">
+          <legend class="discount-popup__legend">¿Local o turista?</legend>
+          <div class="discount-popup__options">
+            <label class="discount-popup__option">
+              <input type="radio" name="localOTurista" value="Local" required>
+              <span>Local</span>
+            </label>
+            <label class="discount-popup__option">
+              <input type="radio" name="localOTurista" value="Turista">
+              <span>Turista</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="discount-popup__field">
+          <label class="discount-popup__label" for="DiscountPopupBirthday">Fecha de cumpleaños</label>
+          <input class="discount-popup__input" id="DiscountPopupBirthday" name="birthday" type="date" autocomplete="bday" required>
+        </div>
+
+        <div class="discount-popup__field">
+          <label class="discount-popup__label" for="DiscountPopupPhone">Teléfono</label>
+          <input class="discount-popup__input" id="DiscountPopupPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+58 414 1234567" required>
+        </div>
+
+        <div class="discount-popup__field discount-popup__field--full">
+          <label class="discount-popup__label" for="DiscountPopupEmail">Correo electrónico</label>
+          <input class="discount-popup__input" id="DiscountPopupEmail" name="email" type="email" autocomplete="email" required>
+        </div>
+
+        <label class="discount-popup__consent discount-popup__field--full">
+          <input type="checkbox" name="emailConsent">
+          Acepto recibir información y promociones por correo electrónico.
+        </label>
+
+        <label class="discount-popup__consent discount-popup__field--full">
+          <input type="checkbox" name="smsConsent">
+          Acepto recibir información y promociones por SMS.
+        </label>
+
+        <p class="discount-popup__error" data-discount-popup-error role="alert"></p>
+
+        <button class="discount-popup__submit discount-popup__field--full" type="submit" data-discount-popup-submit>
+          Obtener mi 10%
+        </button>
+      </form>
+    </div>
+
+    <div class="discount-popup__success" data-discount-popup-step="success" hidden>
+      <p class="discount-popup__eyebrow">¡Listo!</p>
+      <h2 class="discount-popup__title">Este es tu código</h2>
+      <p class="discount-popup__text">Úsalo en el checkout para obtener 10% de descuento en tu próxima compra.</p>
+
+      <div class="discount-popup__code-box">
+        <output class="discount-popup__code" data-discount-popup-code></output>
+        <button class="discount-popup__copy" type="button" data-discount-popup-copy>Copiar</button>
+      </div>
+      <p class="discount-popup__text" data-discount-popup-copy-status role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
