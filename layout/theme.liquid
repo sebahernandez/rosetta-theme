@@ -476,6 +476,10 @@ body.gradient {
 
     {% sections 'footer-group' %}
 
+    {%- if request.page_type == 'index' -%}
+      {%- render 'discount-popup' -%}
+    {%- endif -%}
+
     <script>
       window.shopUrl = '{{ request.origin }}';
       window.routes = {
