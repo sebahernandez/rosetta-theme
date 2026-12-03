@@ -23,5 +23,5 @@
 ## 4. Entrega
 
 - [x] 4.1 Antes del commit de código, verificar con `git diff --name-only` que no hay archivos de contenido (`templates/*.json`, `sections/*-group.json`, `config/settings_data.json`) en el commit
-- [ ] 4.2 Hacer commit del código (`blocks/contact-card.liquid`) junto con `openspec/changes/pin-contact-card-map-location/`, y en commit aparte el contenido de 3.2 si fue aprobado; verificar con `git log --stat` la separación
-- [ ] 4.3 Hacer push a `origin/develop` y verificar con `git status` que `develop` está sincronizada con `origin/develop`
+- [x] 4.2 Hacer commit del código (`blocks/contact-card.liquid`) junto con `openspec/changes/pin-contact-card-map-location/`, y en commit aparte el contenido de 3.2 si fue aprobado; verificar con `git log --stat` la separación
+- [x] 4.3 Hacer push a `origin/develop` y verificar con `git status` que `develop` está sincronizada con `origin/develop`
