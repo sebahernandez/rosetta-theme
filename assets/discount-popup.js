@@ -1,6 +1,6 @@
 (() => {
   const STORAGE_KEY = 'rosetta:discount-popup';
-  const SHOW_DELAY_MS = 3000;
+  const SHOW_DELAY_MS = 1000;
   const DISMISS_DAYS = 7;
   const DAY_MS = 24 * 60 * 60 * 1000;
   const REQUEST_TIMEOUT_MS = 15000;
@@ -25,8 +25,6 @@
     rateLimit: 'Hiciste demasiados intentos. Espera unos minutos e intenta de nuevo.',
     server: 'Tuvimos un problema de nuestro lado. Intenta de nuevo en unos minutos.',
     unknown: 'Ocurrió un error inesperado. Intenta de nuevo.',
-    missingCode: 'Tu registro se completó, pero no pudimos mostrar tu código. Revisa tu correo o contáctanos.',
-    copyFailed: 'No se pudo copiar. Selecciona el código y cópialo manualmente.',
   };
 
   class SubmitError extends Error {
@@ -65,13 +63,6 @@
   };
 
   // ---------- Response helpers ----------
-
-  // The coupon only ever comes in `couponCode`. Other keys such as `code`
-  // carry API error identifiers (e.g. "already_registered"), never coupons.
-  const getCouponCode = (body) => {
-    const coupon = body && body.couponCode;
-    return typeof coupon === 'string' && coupon.trim() ? coupon.trim() : null;
-  };
 
   const readBody = async (response) => {
     const text = await response.text().catch((error) => {
@@ -192,7 +183,8 @@
 
     const body = await readBody(response);
 
-    if (response.ok) return { code: getCouponCode(body), body };
+    // The coupon is delivered by email from the backend; it is never shown here.
+    if (response.ok) return;
 
     // The email already got its coupon: never show a coupon again.
     if (response.status === 409) {
@@ -210,25 +202,6 @@
       `API responded ${response.status} ${response.statusText}.`,
       { endpoint, status: response.status, serverMessage: serverMessage(body), body }
     );
-  };
-
-  // ---------- Clipboard ----------
-
-  const copyText = async (text) => {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-    const field = document.createElement('textarea');
-    field.value = text;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    const ok = document.execCommand('copy');
-    field.remove();
-    if (!ok) throw new Error('document.execCommand("copy") returned false.');
   };
 
   // ---------- Init ----------
@@ -249,11 +222,11 @@
     const closeBtn = dialog.querySelector('[data-discount-popup-close]');
     const formStep = dialog.querySelector('[data-discount-popup-step="form"]');
     const successStep = dialog.querySelector('[data-discount-popup-step="success"]');
-    const codeEl = dialog.querySelector('[data-discount-popup-code]');
-    const copyBtn = dialog.querySelector('[data-discount-popup-copy]');
-    const copyStatus = dialog.querySelector('[data-discount-popup-copy-status]');
+    const nameEl = dialog.querySelector('[data-discount-popup-name]');
+    const emailEl = dialog.querySelector('[data-discount-popup-email]');
+    const doneBtn = dialog.querySelector('[data-discount-popup-done]');
 
-    const required = { endpoint, form, errorEl, submitBtn, closeBtn, formStep, successStep, codeEl, copyBtn, copyStatus };
+    const required = { endpoint, form, errorEl, submitBtn, closeBtn, formStep, successStep, nameEl, emailEl, doneBtn };
     const missing = Object.keys(required).filter((key) => !required[key]);
     if (missing.length) {
       log.error('Popup markup is incomplete; popup disabled.', { missing });
@@ -287,6 +260,7 @@
     });
 
     closeBtn.addEventListener('click', close);
+    doneBtn.addEventListener('click', close);
 
     // Click on the backdrop closes the dialog.
     dialog.addEventListener('click', (event) => {
@@ -318,22 +292,15 @@
       submitBtn.textContent = 'Enviando...';
 
       try {
-        const { code, body } = await submitSubscription(endpoint, buildPayload(form));
+        const payload = buildPayload(form);
+        await submitSubscription(endpoint, payload);
 
-        if (!code) {
-          // Subscription succeeded but there is nothing to show: avoid asking
-          // the same person to register again.
-          writeState({ subscribed: true });
-          log.error('API responded OK but no discount code was found in the body.', { body });
-          showError(MESSAGES.missingCode);
-          return;
-        }
-
-        writeState({ subscribed: true, code });
-        codeEl.textContent = code;
+        writeState({ subscribed: true });
+        nameEl.textContent = payload.firstName;
+        emailEl.textContent = payload.email;
         formStep.hidden = true;
         successStep.hidden = false;
-        copyBtn.focus();
+        doneBtn.focus();
       } catch (error) {
         if (error instanceof SubmitError && error.alreadyRegistered) {
           // Expected business case, not a failure: stop offering the popup.
@@ -350,18 +317,6 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = submitLabel;
-      }
-    });
-
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await copyText(codeEl.textContent);
-        copyBtn.textContent = '¡Copiado!';
-        copyBtn.classList.add('is-copied');
-        copyStatus.textContent = 'Código copiado al portapapeles.';
-      } catch (error) {
-        log.error('Could not copy the discount code to the clipboard.', error);
-        copyStatus.textContent = MESSAGES.copyFailed;
       }
     });
 
