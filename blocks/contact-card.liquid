@@ -92,6 +92,126 @@
     color: var(--cc-desc);
   }
 
+  .contact-card__map {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: var(--cc-map-h-m);
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: max(12px, calc(var(--cc-radius) - var(--cc-pad)));
+    background-color: var(--cc-icon-bg);
+    isolation: isolate;
+  }
+
+  .contact-card__map-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: saturate(0.85) contrast(1.02);
+  }
+
+  .contact-card__map-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, var(--cc-map-overlay) 0%, transparent 62%),
+      linear-gradient(to bottom, var(--cc-map-tint), var(--cc-map-tint));
+    pointer-events: none;
+  }
+
+  .contact-card__map-label {
+    position: absolute;
+    right: 12px;
+    bottom: 44px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: 0 10px 28px rgba(26, 26, 26, 0.18);
+    color: var(--cc-title);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .contact-card__map-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(26, 26, 26, 0.24);
+  }
+
+  .contact-card__map-label:focus-visible {
+    outline: 2px solid var(--cc-icon-color);
+    outline-offset: 3px;
+  }
+
+  .contact-card__map-pin {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--cc-icon-bg);
+    color: var(--cc-icon-color);
+  }
+
+  .contact-card__map-pin svg,
+  .contact-card__map-arrow {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .contact-card__map-pin svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .contact-card__map-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .contact-card__map-address {
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-card__map-cta {
+    margin-top: 2px;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--cc-icon-color);
+  }
+
+  .contact-card__map-arrow {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--cc-icon-color);
+  }
+
+  @media screen and (min-width: 750px) {
+    .contact-card__map {
+      min-height: var(--cc-map-h-d);
+    }
+  }
+
   .contact-card__link {
     margin-top: auto;
     padding-top: 20px;
@@ -154,6 +274,14 @@
           endunless
         endif
     endcase
+  endif
+
+  assign map_address = block.settings.map_address | strip
+  if map_address != blank
+    assign map_query = map_address | url_encode
+    assign map_label = block.settings.map_label | strip | default: map_address
+    assign map_overlay_alpha = block.settings.map_overlay_opacity | divided_by: 100.0
+    assign map_tint_alpha = map_overlay_alpha | divided_by: 6.0
   endif
 
   assign is_external = false
@@ -231,6 +359,49 @@
   {%- if block.settings.description != blank -%}
     <p class="contact-card__desc">{{ block.settings.description | escape }}</p>
   {%- endif -%}
+  {%- if map_address != blank -%}
+    <div
+      class="contact-card__map"
+      style="
+        --cc-map-h-m: {{ block.settings.map_height_mobile }}px;
+        --cc-map-h-d: {{ block.settings.map_height_desktop }}px;
+        --cc-map-overlay: {{ block.settings.map_overlay_color | color_modify: 'alpha', map_overlay_alpha }};
+        --cc-map-tint: {{ block.settings.map_overlay_color | color_modify: 'alpha', map_tint_alpha }};
+      "
+    >
+      <iframe
+        class="contact-card__map-frame"
+        src="https://maps.google.com/maps?q={{ map_query }}&amp;z={{ block.settings.map_zoom }}&amp;hl=es&amp;output=embed"
+        title="Mapa: {{ map_label | escape }}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+      <div class="contact-card__map-overlay" aria-hidden="true"></div>
+      <a
+        class="contact-card__map-label"
+        href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="contact-card__map-pin" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+        </span>
+        <span class="contact-card__map-text">
+          <span class="contact-card__map-address">{{ map_label | escape }}</span>
+          {%- if block.settings.map_cta != blank -%}
+            <span class="contact-card__map-cta">{{ block.settings.map_cta | escape }}</span>
+          {%- endif -%}
+        </span>
+        <svg class="contact-card__map-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 17 17 7M9 7h8v8"></path>
+        </svg>
+      </a>
+    </div>
+  {%- endif -%}
   {%- if block.settings.link_text != blank and link_url != blank -%}
     <p class="contact-card__link">
       <a href="{{ link_url }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>
@@ -286,6 +457,26 @@
       "label": "Destino del enlace",
       "info": "Acepta https://wa.me/..., mailto: y tel:. Si queda vacío, se genera desde el valor principal según el ícono: WhatsApp (wa.me), Teléfono (tel:) o Correo (mailto:)."
     },
+
+    { "type": "header", "content": "Mapa" },
+    {
+      "type": "text",
+      "id": "map_address",
+      "label": "Dirección del mapa",
+      "info": "Muestra un mapa de Google Maps dentro de la tarjeta. Déjalo vacío para no mostrar mapa."
+    },
+    {
+      "type": "text",
+      "id": "map_label",
+      "label": "Texto sobre el mapa",
+      "info": "Si queda vacío, se usa la dirección del mapa."
+    },
+    { "type": "text", "id": "map_cta", "label": "Texto de la acción", "default": "Cómo llegar" },
+    { "type": "range", "id": "map_zoom", "label": "Zoom del mapa", "min": 10, "max": 19, "step": 1, "default": 15 },
+    { "type": "range", "id": "map_height_mobile", "label": "Alto del mapa en móvil", "unit": "px", "min": 140, "max": 360, "step": 10, "default": 240 },
+    { "type": "range", "id": "map_height_desktop", "label": "Alto del mapa en escritorio", "unit": "px", "min": 140, "max": 420, "step": 10, "default": 240 },
+    { "type": "color", "id": "map_overlay_color", "label": "Color del overlay", "default": "#1a1a1a" },
+    { "type": "range", "id": "map_overlay_opacity", "label": "Intensidad del overlay", "unit": "%", "min": 0, "max": 80, "step": 5, "default": 35 },
 
     { "type": "header", "content": "Colores de la tarjeta" },
     { "type": "color", "id": "bg_color", "label": "Fondo", "default": "#ffffff" },
