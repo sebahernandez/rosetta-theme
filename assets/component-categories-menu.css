@@ -310,8 +310,21 @@
 }
 
 /* ---------- Mobile drawer additions ---------- */
+/* Softer drawer surface scoped to the drawer, so the shared color scheme
+   (header row, footer) stays untouched. White text keeps ~6.5:1 contrast. */
+#menu-drawer {
+  --color-background: 107, 88, 102;
+  --gradient-background: rgb(107, 88, 102);
+}
+
 .menu-drawer .categories-icon {
   margin-right: 1.2rem;
+  color: rgb(var(--color-foreground));
+}
+
+/* Uploaded raster icons cannot inherit color; render them white */
+.menu-drawer .categories-icon img {
+  filter: brightness(0) invert(1);
 }
 
 .js .menu-drawer .menu-drawer__menu li {
