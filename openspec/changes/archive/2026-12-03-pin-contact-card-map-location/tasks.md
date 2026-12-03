@@ -12,7 +12,7 @@
 - [x] 2.4 Construir el `href` de la etiqueta del mapa con la prioridad de D4 (`map_link_url` > coordenadas > dirección), con `escape` sobre la URL propia y `target="_blank" rel="noopener"`; verificar los tres casos en `shopify theme dev`
 - [x] 2.5 Ajustar el texto de la etiqueta para que, sin `map_label` ni `map_address`, muestre `map_cta` y no quede vacía (D5); verificar con una tarjeta de solo coordenadas
 - [ ] 2.6 Verificar en el editor de temas que en una tarjeta se pueden configurar, cambiar y vaciar las coordenadas y el enlace, y que vaciar ambos devuelve el comportamiento anterior; verificar también que añadir, reordenar y eliminar tarjetas sigue funcionando
-- [ ] 2.7 Verificar el comportamiento con VPN: abrir la página de contacto con VPN de otro país (o en ventana privada con otra región) y comprobar que el mapa y "Cómo llegar" muestran ROSETTA MARKET en Tucacas
+- [x] 2.7 Verificar el comportamiento con VPN: abrir la página de contacto con VPN de otro país (o en ventana privada con otra región) y comprobar que el mapa y "Cómo llegar" muestran ROSETTA MARKET en Tucacas
 - [x] 2.8 Ejecutar `shopify theme check` sin errores nuevos en `blocks/contact-card.liquid`
 
 ## 3. Contenido de la tarjeta "Delivery" (excepción aprobada)
