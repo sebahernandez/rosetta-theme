@@ -36,6 +36,11 @@
     stroke-linejoin: round;
   }
 
+  .contact-card__icon svg.contact-card__glyph--filled {
+    fill: currentColor;
+    stroke: none;
+  }
+
   .contact-card__icon img {
     display: block;
     width: 100%;
@@ -62,6 +67,22 @@
     font-size: 1.8rem;
     line-height: 1.4;
     color: var(--cc-value);
+  }
+
+  .contact-card__value a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .contact-card__value a:hover {
+    border-bottom-color: currentColor;
+  }
+
+  .contact-card__value a:focus-visible {
+    outline: 2px solid var(--cc-value);
+    outline-offset: 3px;
   }
 
   .contact-card__desc {
@@ -91,8 +112,50 @@
   }
 {% endstylesheet %}
 
+{%- comment -%}
+  When "Destino del enlace" is empty, the link is derived from the main value:
+  WhatsApp -> https://wa.me/<digits>, Teléfono -> tel:, Correo -> mailto:.
+  Venezuelan numbers written with the national trunk zero (+58 0424...) drop it (58424...).
+{%- endcomment -%}
 {%- liquid
-  assign link_url = block.settings.link_url
+  assign value = block.settings.value | strip
+  assign link_url = block.settings.link_url | strip
+
+  if link_url == blank and value != blank
+    case block.settings.icon
+      when 'whatsapp', 'phone'
+        assign digits = ''
+        assign value_chars = value | split: ''
+        for char in value_chars
+          if '0123456789' contains char
+            assign digits = digits | append: char
+          endif
+        endfor
+        assign country_prefix = digits | slice: 0, 3
+        if country_prefix == '580'
+          assign digits = digits | slice: 3, 20 | prepend: '58'
+        endif
+        if digits.size >= 7
+          if block.settings.icon == 'whatsapp'
+            assign link_url = 'https://wa.me/' | append: digits
+          else
+            assign first_char = value | slice: 0
+            if first_char == '+'
+              assign link_url = 'tel:+' | append: digits
+            else
+              assign link_url = 'tel:' | append: digits
+            endif
+          endif
+        endif
+      when 'mail'
+        if value contains '@'
+          unless value contains ' '
+            assign link_url = 'mailto:' | append: value
+          endunless
+        endif
+    endcase
+  endif
+
   assign is_external = false
   if link_url contains '://'
     assign is_external = true
@@ -118,11 +181,16 @@
       {%- if block.settings.icon_image != blank -%}
         {{ block.settings.icon_image | image_url: width: 108 | image_tag: loading: 'lazy', alt: '' }}
       {%- else -%}
-        <svg viewBox="0 0 24 24" focusable="false">
+        <svg
+          viewBox="0 0 24 24"
+          focusable="false"
+          {% if block.settings.icon == 'whatsapp' %}
+            class="contact-card__glyph--filled"
+          {% endif %}
+        >
           {%- case block.settings.icon -%}
             {%- when 'whatsapp' -%}
-              <path d="M3 21l1.65-4.9A8.5 8.5 0 1 1 8 19.4L3 21z"></path>
-              <path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"></path>
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z"></path>
             {%- when 'mail' -%}
               <rect x="3" y="5" width="18" height="14" rx="2"></rect>
               <path d="M3 7l9 6 9-6"></path>
@@ -150,7 +218,15 @@
     <h3 class="contact-card__title">{{ block.settings.title | escape }}</h3>
   {%- endif -%}
   {%- if block.settings.value != blank -%}
-    <p class="contact-card__value">{{ block.settings.value | escape }}</p>
+    <p class="contact-card__value">
+      {%- if link_url != blank -%}
+        <a href="{{ link_url }}"{% if is_external %} target="_blank" rel="noopener"{% endif %}>
+          {{- value | escape -}}
+        </a>
+      {%- else -%}
+        {{- value | escape -}}
+      {%- endif -%}
+    </p>
   {%- endif -%}
   {%- if block.settings.description != blank -%}
     <p class="contact-card__desc">{{ block.settings.description | escape }}</p>
@@ -208,7 +284,7 @@
       "type": "url",
       "id": "link_url",
       "label": "Destino del enlace",
-      "info": "Acepta https://wa.me/..., mailto: y tel:."
+      "info": "Acepta https://wa.me/..., mailto: y tel:. Si queda vacío, se genera desde el valor principal según el ícono: WhatsApp (wa.me), Teléfono (tel:) o Correo (mailto:)."
     },
 
     { "type": "header", "content": "Colores de la tarjeta" },
