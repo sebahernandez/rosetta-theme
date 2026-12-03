@@ -1,6 +1,6 @@
 (() => {
   const STORAGE_KEY = 'rosetta:discount-popup';
-  const SHOW_DELAY_MS = 3000;
+  const SHOW_DELAY_MS = 1000;
   const DISMISS_DAYS = 7;
   const DAY_MS = 24 * 60 * 60 * 1000;
   const REQUEST_TIMEOUT_MS = 15000;
