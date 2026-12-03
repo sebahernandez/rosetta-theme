@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -5,23 +14,54 @@
       "blocks": {
         "etiqueta_hero": {
           "type": "etiqueta",
-          "settings": {}
+          "settings": {
+            "texto": "Seguimiento de pedidos",
+            "alineacion": "center",
+            "tamano": 13,
+            "color_texto": "#a3157c",
+            "color_fondo": "#f6e3f0",
+            "espacio_inferior": 16
+          }
         },
         "titulo_hero": {
           "type": "titulo",
-          "settings": {}
+          "settings": {
+            "texto": "Sigue tu pedido",
+            "acento": "paso a paso",
+            "nivel": "h1",
+            "alineacion": "center",
+            "fuente": "poppins_n6",
+            "tamano_movil": 32,
+            "tamano_escritorio": 52,
+            "color": "#1a1a1a",
+            "color_acento": "#a3157c",
+            "espacio_inferior": 16
+          }
         },
         "texto_hero": {
           "type": "texto",
-          "settings": {}
+          "settings": {
+            "contenido": "<p>En Rosetta Market te acompañamos desde que confirmas tu compra hasta que el pedido llega a tu puerta. Así puedes conocer su estado en todo momento.</p>",
+            "alineacion": "center",
+            "tamano": 17,
+            "color": "#5c5550",
+            "ancho_maximo": 680,
+            "espacio_inferior": 28
+          }
         },
         "boton_mi_cuenta": {
           "type": "boton",
           "settings": {
             "etiqueta": "Ir a Mi cuenta",
             "destino": "mi_cuenta",
+            "enlace": "",
+            "nueva_pestana": false,
             "estilo": "primario",
-            "icono": "usuario"
+            "icono": "usuario",
+            "alineacion": "center",
+            "color_fondo": "",
+            "color_texto": "",
+            "color_borde": ""
           }
         },
         "boton_whatsapp": {
@@ -29,9 +69,14 @@
           "settings": {
             "etiqueta": "Escríbenos por WhatsApp",
             "destino": "personalizado",
+            "enlace": "https://wa.me/584247941114",
             "nueva_pestana": true,
             "estilo": "secundario",
-            "icono": "whatsapp"
+            "icono": "whatsapp",
+            "alineacion": "center",
+            "color_fondo": "",
+            "color_texto": "",
+            "color_borde": ""
           }
         },
         "titulo_pasos": {
@@ -40,21 +85,45 @@
             "texto": "¿Cómo seguir tu pedido?",
             "acento": "",
             "nivel": "h2",
+            "alineacion": "center",
+            "fuente": "poppins_n6",
             "tamano_movil": 24,
             "tamano_escritorio": 32,
+            "color": "#1a1a1a",
+            "color_acento": "#a3157c",
             "espacio_inferior": 24
           }
         },
         "paso_correo": {
           "type": "paso",
-          "settings": {}
+          "settings": {
+            "icono": "correo",
+            "titulo": "Revisa tu correo",
+            "descripcion": "<p>Al confirmar tu compra te enviamos un correo con el número de tu pedido y el resumen de los productos.</p>",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9",
+            "color_numero_fondo": "#a3157c",
+            "color_numero": "#ffffff",
+            "color_icono_fondo": "#faf7f2",
+            "color_icono": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
+          }
         },
         "paso_cuenta": {
           "type": "paso",
           "settings": {
             "icono": "usuario",
             "titulo": "Ingresa a Mi cuenta",
-            "descripcion": "<p>Inicia sesión con el correo que usaste en tu compra para ver el historial de tus pedidos.</p>"
+            "descripcion": "<p>Inicia sesión con el correo que usaste en tu compra para ver el historial de tus pedidos.</p>",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9",
+            "color_numero_fondo": "#a3157c",
+            "color_numero": "#ffffff",
+            "color_icono_fondo": "#faf7f2",
+            "color_icono": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
           }
         },
         "paso_estado": {
@@ -62,7 +131,15 @@
           "settings": {
             "icono": "paquete",
             "titulo": "Consulta el estado",
-            "descripcion": "<p>Selecciona tu pedido para ver en qué etapa se encuentra y los detalles de la entrega.</p>"
+            "descripcion": "<p>Selecciona tu pedido para ver en qué etapa se encuentra y los detalles de la entrega.</p>",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9",
+            "color_numero_fondo": "#a3157c",
+            "color_numero": "#ffffff",
+            "color_icono_fondo": "#faf7f2",
+            "color_icono": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
           }
         },
         "titulo_estados": {
@@ -71,34 +148,53 @@
             "texto": "Estados de tu pedido",
             "acento": "",
             "nivel": "h2",
+            "alineacion": "center",
+            "fuente": "poppins_n6",
             "tamano_movil": 24,
             "tamano_escritorio": 32,
+            "color": "#1a1a1a",
+            "color_acento": "#a3157c",
             "espacio_inferior": 28
           }
         },
         "estado_recibido": {
           "type": "estado",
-          "settings": {}
+          "settings": {
+            "titulo": "Pedido recibido",
+            "descripcion": "Confirmamos tu compra y tu pago.",
+            "color_punto": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
+          }
         },
         "estado_preparacion": {
           "type": "estado",
           "settings": {
             "titulo": "En preparación",
-            "descripcion": "Seleccionamos y empacamos tus productos con cuidado."
+            "descripcion": "Seleccionamos y empacamos tus productos con cuidado.",
+            "color_punto": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
           }
         },
         "estado_camino": {
           "type": "estado",
           "settings": {
             "titulo": "En camino",
-            "descripcion": "Tu pedido salió a ruta hacia la dirección de entrega."
+            "descripcion": "Tu pedido salió a ruta hacia la dirección de entrega.",
+            "color_punto": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
           }
         },
         "estado_entregado": {
           "type": "estado",
           "settings": {
             "titulo": "Entregado",
-            "descripcion": "Recibiste tu pedido. ¡Gracias por comprar en Rosetta Market!"
+            "descripcion": "Recibiste tu pedido. ¡Gracias por comprar en Rosetta Market!",
+            "color_punto": "#a3157c",
+            "color_titulo": "#1a1a1a",
+            "color_texto": "#5c5550"
           }
         },
         "titulo_faq": {
@@ -107,33 +203,62 @@
             "texto": "Preguntas frecuentes",
             "acento": "",
             "nivel": "h2",
+            "alineacion": "center",
+            "fuente": "poppins_n6",
             "tamano_movil": 24,
             "tamano_escritorio": 32,
+            "color": "#1a1a1a",
+            "color_acento": "#a3157c",
             "espacio_inferior": 24
           }
         },
         "pregunta_tiempo": {
           "type": "pregunta",
-          "settings": {}
+          "settings": {
+            "pregunta": "¿Cuánto tarda en llegar mi pedido?",
+            "respuesta": "<p>El tiempo de entrega depende de tu zona y del horario en que realizaste la compra. Te avisaremos cuando tu pedido salga a ruta.</p>",
+            "color_pregunta": "#1a1a1a",
+            "color_respuesta": "#5c5550",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9"
+          }
         },
         "pregunta_correo": {
           "type": "pregunta",
           "settings": {
             "pregunta": "¿No recibiste el correo de confirmación?",
-            "respuesta": "<p>Revisa tu carpeta de spam o promociones. Si no lo encuentras, escríbenos con el nombre y el correo que usaste en la compra y te ayudamos a ubicar tu pedido.</p>"
+            "respuesta": "<p>Revisa tu carpeta de spam o promociones. Si no lo encuentras, escríbenos con el nombre y el correo que usaste en la compra y te ayudamos a ubicar tu pedido.</p>",
+            "color_pregunta": "#1a1a1a",
+            "color_respuesta": "#5c5550",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9"
           }
         },
         "pregunta_cambios": {
           "type": "pregunta",
           "settings": {
             "pregunta": "¿Puedo modificar o cancelar mi pedido?",
-            "respuesta": "<p>Si tu pedido aún no está en preparación, contáctanos lo antes posible y revisaremos los cambios contigo.</p>"
+            "respuesta": "<p>Si tu pedido aún no está en preparación, contáctanos lo antes posible y revisaremos los cambios contigo.</p>",
+            "color_pregunta": "#1a1a1a",
+            "color_respuesta": "#5c5550",
+            "color_fondo": "#ffffff",
+            "color_borde": "#e8e1d9"
           }
         },
         "ayuda_contacto": {
           "type": "ayuda",
           "settings": {
-            "enlace": "shopify://pages/contacto"
+            "icono": "chat",
+            "titulo": "¿Necesitas ayuda con tu pedido?",
+            "texto": "<p>Nuestro equipo de atención al cliente está listo para ayudarte con cualquier consulta sobre tu compra.</p>",
+            "etiqueta_enlace": "Contáctanos",
+            "enlace": "shopify://pages/contacto",
+            "color_fondo": "#1a1a1a",
+            "color_titulo": "#ffffff",
+            "color_texto": "#e8e1d9",
+            "color_enlace_fondo": "#ff4fd0",
+            "color_enlace": "#1a1a1a",
+            "espacio_inferior": 0
           }
         }
       },
@@ -158,7 +283,18 @@
         "pregunta_cambios",
         "ayuda_contacto"
       ],
-      "settings": {}
+      "settings": {
+        "color_fondo": "#faf7f2",
+        "ancho_maximo": 1080,
+        "fuente_base": "poppins_n4",
+        "espacio_grupos": 32,
+        "espaciado_superior_movil": 40,
+        "espaciado_inferior_movil": 48,
+        "relleno_lateral_movil": 16,
+        "espaciado_superior_escritorio": 72,
+        "espaciado_inferior_escritorio": 88,
+        "relleno_lateral_escritorio": 32
+      }
     }
   },
   "order": [
