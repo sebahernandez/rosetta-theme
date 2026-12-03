@@ -296,9 +296,35 @@
   endif
 
   assign map_address = block.settings.map_address | strip
-  if map_address != blank
-    assign map_query = map_address | url_encode
-    assign map_label = block.settings.map_label | strip | default: map_address
+
+  # Fixed coordinates ("lat,lng") skip Google's text geocoding, so the map shows the same
+  # point for every visitor regardless of region, IP or VPN. Invalid input falls back to the address.
+  assign map_coordinates = block.settings.map_coordinates | strip | remove: ' '
+  assign map_coordinates_valid = false
+  if map_coordinates != blank
+    assign coordinate_parts = map_coordinates | split: ','
+    if coordinate_parts.size == 2 and coordinate_parts[0] != blank and coordinate_parts[1] != blank
+      assign map_coordinates_valid = true
+    endif
+  endif
+
+  assign has_map = false
+  if map_address != blank or map_coordinates_valid
+    assign has_map = true
+  endif
+
+  if has_map
+    if map_coordinates_valid
+      assign map_query = map_coordinates | url_encode
+    else
+      assign map_query = map_address | url_encode
+    endif
+    assign map_link_url = block.settings.map_link_url | strip
+    if map_link_url == blank
+      assign map_link_url = 'https://www.google.com/maps/search/?api=1&query=' | append: map_query
+    endif
+    assign map_cta = block.settings.map_cta | strip
+    assign map_label = block.settings.map_label | strip | default: map_address | default: map_cta
     assign map_overlay_alpha = block.settings.map_overlay_opacity | divided_by: 100.0
     assign map_veil_alpha = block.settings.map_veil_opacity | divided_by: 100.0
     assign map_veil_mid_alpha = map_veil_alpha | times: 0.7
@@ -311,9 +337,9 @@
 -%}
 
 <article
-  class="contact-card{% if map_address != blank %} contact-card--map{% endif %}"
+  class="contact-card{% if has_map %} contact-card--map{% endif %}"
   style="
-    {%- if map_address != blank -%}
+    {%- if has_map -%}
       --cc-map-h-m: {{ block.settings.map_height_mobile }}px;
       --cc-map-h-d: {{ block.settings.map_height_desktop }}px;
     {%- endif -%}
@@ -383,7 +409,7 @@
   {%- if block.settings.description != blank -%}
     <p class="contact-card__desc">{{ block.settings.description | escape }}</p>
   {%- endif -%}
-  {%- if map_address != blank -%}
+  {%- if has_map -%}
     <div
       class="contact-card__map"
       style="
@@ -403,7 +429,7 @@
       <span class="contact-card__map-overlay" aria-hidden="true"></span>
       <a
         class="contact-card__map-label"
-        href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query }}"
+        href="{{ map_link_url | escape }}"
         target="_blank"
         rel="noopener"
       >
@@ -415,8 +441,8 @@
         </span>
         <span class="contact-card__map-text">
           <span class="contact-card__map-address">{{ map_label | escape }}</span>
-          {%- if block.settings.map_cta != blank -%}
-            <span class="contact-card__map-cta">{{ block.settings.map_cta | escape }}</span>
+          {%- if map_cta != blank and map_cta != map_label -%}
+            <span class="contact-card__map-cta">{{ map_cta | escape }}</span>
           {%- endif -%}
         </span>
         <svg class="contact-card__map-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -487,6 +513,18 @@
       "id": "map_address",
       "label": "Dirección del mapa",
       "info": "Muestra un mapa de Google Maps como fondo completo de la tarjeta. Déjalo vacío para no mostrar mapa."
+    },
+    {
+      "type": "text",
+      "id": "map_coordinates",
+      "label": "Coordenadas del mapa",
+      "info": "Latitud y longitud, p. ej. 10.7888415,-68.3245884. Fijan el punto exacto del mapa para todos los visitantes (también con VPN). Si quedan vacías, se usa la dirección."
+    },
+    {
+      "type": "url",
+      "id": "map_link_url",
+      "label": "Enlace de \"Cómo llegar\"",
+      "info": "URL de Google Maps que se abre al pulsar el mapa. Si queda vacío, se genera desde las coordenadas o la dirección."
     },
     {
       "type": "text",
