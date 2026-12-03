@@ -92,23 +92,39 @@
     color: var(--cc-desc);
   }
 
-  .contact-card__map {
+  .contact-card--map {
     position: relative;
-    flex: 1 1 auto;
-    width: 100%;
     min-height: var(--cc-map-h-m);
-    margin-top: 20px;
+    padding-bottom: calc(var(--cc-pad) + 128px);
     overflow: hidden;
-    border-radius: max(12px, calc(var(--cc-radius) - var(--cc-pad)));
-    background-color: var(--cc-icon-bg);
     isolation: isolate;
   }
 
-  .contact-card__map-frame {
+  .contact-card--map > :not(.contact-card__map) {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .contact-card--map > :not(.contact-card__map) a {
+    pointer-events: auto;
+  }
+
+  .contact-card__map {
     position: absolute;
     inset: 0;
+    z-index: 0;
+    background-color: var(--cc-icon-bg);
+  }
+
+  /* The top strip of the embed (Google's "open in Maps" box) is cropped under the card content;
+     the bottom attribution and logo stay visible. */
+  .contact-card__map-frame {
+    position: absolute;
+    top: -56px;
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 56px);
     border: 0;
     filter: saturate(0.85) contrast(1.02);
   }
@@ -116,9 +132,10 @@
   .contact-card__map-overlay {
     position: absolute;
     inset: 0;
+    display: block;
     background:
-      linear-gradient(to top, var(--cc-map-overlay) 0%, transparent 62%),
-      linear-gradient(to bottom, var(--cc-map-tint), var(--cc-map-tint));
+      linear-gradient(to bottom, var(--cc-map-veil) 0%, var(--cc-map-veil) 44%, var(--cc-map-veil-mid) 58%, transparent 76%),
+      linear-gradient(to top, var(--cc-map-overlay) 0%, transparent 42%);
     pointer-events: none;
   }
 
@@ -207,7 +224,7 @@
   }
 
   @media screen and (min-width: 750px) {
-    .contact-card__map {
+    .contact-card--map {
       min-height: var(--cc-map-h-d);
     }
   }
@@ -281,7 +298,8 @@
     assign map_query = map_address | url_encode
     assign map_label = block.settings.map_label | strip | default: map_address
     assign map_overlay_alpha = block.settings.map_overlay_opacity | divided_by: 100.0
-    assign map_tint_alpha = map_overlay_alpha | divided_by: 6.0
+    assign map_veil_alpha = block.settings.map_veil_opacity | divided_by: 100.0
+    assign map_veil_mid_alpha = map_veil_alpha | times: 0.7
   endif
 
   assign is_external = false
@@ -291,8 +309,12 @@
 -%}
 
 <article
-  class="contact-card"
+  class="contact-card{% if map_address != blank %} contact-card--map{% endif %}"
   style="
+    {%- if map_address != blank -%}
+      --cc-map-h-m: {{ block.settings.map_height_mobile }}px;
+      --cc-map-h-d: {{ block.settings.map_height_desktop }}px;
+    {%- endif -%}
     --cc-bg: {{ block.settings.bg_color }};
     --cc-border: {{ block.settings.border_color }};
     --cc-icon-bg: {{ block.settings.icon_bg_color }};
@@ -363,10 +385,9 @@
     <div
       class="contact-card__map"
       style="
-        --cc-map-h-m: {{ block.settings.map_height_mobile }}px;
-        --cc-map-h-d: {{ block.settings.map_height_desktop }}px;
         --cc-map-overlay: {{ block.settings.map_overlay_color | color_modify: 'alpha', map_overlay_alpha }};
-        --cc-map-tint: {{ block.settings.map_overlay_color | color_modify: 'alpha', map_tint_alpha }};
+        --cc-map-veil: {{ block.settings.bg_color | color_modify: 'alpha', map_veil_alpha }};
+        --cc-map-veil-mid: {{ block.settings.bg_color | color_modify: 'alpha', map_veil_mid_alpha }};
       "
     >
       <iframe
@@ -377,7 +398,7 @@
         referrerpolicy="no-referrer-when-downgrade"
         allowfullscreen
       ></iframe>
-      <div class="contact-card__map-overlay" aria-hidden="true"></div>
+      <span class="contact-card__map-overlay" aria-hidden="true"></span>
       <a
         class="contact-card__map-label"
         href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query }}"
@@ -463,7 +484,7 @@
       "type": "text",
       "id": "map_address",
       "label": "Dirección del mapa",
-      "info": "Muestra un mapa de Google Maps dentro de la tarjeta. Déjalo vacío para no mostrar mapa."
+      "info": "Muestra un mapa de Google Maps como fondo completo de la tarjeta. Déjalo vacío para no mostrar mapa."
     },
     {
       "type": "text",
@@ -473,10 +494,11 @@
     },
     { "type": "text", "id": "map_cta", "label": "Texto de la acción", "default": "Cómo llegar" },
     { "type": "range", "id": "map_zoom", "label": "Zoom del mapa", "min": 10, "max": 19, "step": 1, "default": 15 },
-    { "type": "range", "id": "map_height_mobile", "label": "Alto del mapa en móvil", "unit": "px", "min": 140, "max": 360, "step": 10, "default": 240 },
-    { "type": "range", "id": "map_height_desktop", "label": "Alto del mapa en escritorio", "unit": "px", "min": 140, "max": 420, "step": 10, "default": 240 },
+    { "type": "range", "id": "map_height_mobile", "label": "Alto mínimo de la tarjeta con mapa en móvil", "unit": "px", "min": 240, "max": 520, "step": 10, "default": 380 },
+    { "type": "range", "id": "map_height_desktop", "label": "Alto mínimo de la tarjeta con mapa en escritorio", "unit": "px", "min": 240, "max": 520, "step": 10, "default": 340 },
+    { "type": "range", "id": "map_veil_opacity", "label": "Velo superior (legibilidad del texto)", "info": "Usa el color de fondo de la tarjeta.", "unit": "%", "min": 0, "max": 100, "step": 5, "default": 90 },
     { "type": "color", "id": "map_overlay_color", "label": "Color del overlay", "default": "#1a1a1a" },
-    { "type": "range", "id": "map_overlay_opacity", "label": "Intensidad del overlay", "unit": "%", "min": 0, "max": 80, "step": 5, "default": 35 },
+    { "type": "range", "id": "map_overlay_opacity", "label": "Intensidad del overlay inferior", "unit": "%", "min": 0, "max": 80, "step": 5, "default": 20 },
 
     { "type": "header", "content": "Colores de la tarjeta" },
     { "type": "color", "id": "bg_color", "label": "Fondo", "default": "#ffffff" },
