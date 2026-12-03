@@ -1,0 +1,167 @@
+{
+  "sections": {
+    "main": {
+      "type": "seguimiento-pedido",
+      "blocks": {
+        "etiqueta_hero": {
+          "type": "etiqueta",
+          "settings": {}
+        },
+        "titulo_hero": {
+          "type": "titulo",
+          "settings": {}
+        },
+        "texto_hero": {
+          "type": "texto",
+          "settings": {}
+        },
+        "boton_mi_cuenta": {
+          "type": "boton",
+          "settings": {
+            "etiqueta": "Ir a Mi cuenta",
+            "destino": "mi_cuenta",
+            "estilo": "primario",
+            "icono": "usuario"
+          }
+        },
+        "boton_whatsapp": {
+          "type": "boton",
+          "settings": {
+            "etiqueta": "Escríbenos por WhatsApp",
+            "destino": "personalizado",
+            "nueva_pestana": true,
+            "estilo": "secundario",
+            "icono": "whatsapp"
+          }
+        },
+        "titulo_pasos": {
+          "type": "titulo",
+          "settings": {
+            "texto": "¿Cómo seguir tu pedido?",
+            "acento": "",
+            "nivel": "h2",
+            "tamano_movil": 24,
+            "tamano_escritorio": 32,
+            "espacio_inferior": 24
+          }
+        },
+        "paso_correo": {
+          "type": "paso",
+          "settings": {}
+        },
+        "paso_cuenta": {
+          "type": "paso",
+          "settings": {
+            "icono": "usuario",
+            "titulo": "Ingresa a Mi cuenta",
+            "descripcion": "<p>Inicia sesión con el correo que usaste en tu compra para ver el historial de tus pedidos.</p>"
+          }
+        },
+        "paso_estado": {
+          "type": "paso",
+          "settings": {
+            "icono": "paquete",
+            "titulo": "Consulta el estado",
+            "descripcion": "<p>Selecciona tu pedido para ver en qué etapa se encuentra y los detalles de la entrega.</p>"
+          }
+        },
+        "titulo_estados": {
+          "type": "titulo",
+          "settings": {
+            "texto": "Estados de tu pedido",
+            "acento": "",
+            "nivel": "h2",
+            "tamano_movil": 24,
+            "tamano_escritorio": 32,
+            "espacio_inferior": 28
+          }
+        },
+        "estado_recibido": {
+          "type": "estado",
+          "settings": {}
+        },
+        "estado_preparacion": {
+          "type": "estado",
+          "settings": {
+            "titulo": "En preparación",
+            "descripcion": "Seleccionamos y empacamos tus productos con cuidado."
+          }
+        },
+        "estado_camino": {
+          "type": "estado",
+          "settings": {
+            "titulo": "En camino",
+            "descripcion": "Tu pedido salió a ruta hacia la dirección de entrega."
+          }
+        },
+        "estado_entregado": {
+          "type": "estado",
+          "settings": {
+            "titulo": "Entregado",
+            "descripcion": "Recibiste tu pedido. ¡Gracias por comprar en Rosetta Market!"
+          }
+        },
+        "titulo_faq": {
+          "type": "titulo",
+          "settings": {
+            "texto": "Preguntas frecuentes",
+            "acento": "",
+            "nivel": "h2",
+            "tamano_movil": 24,
+            "tamano_escritorio": 32,
+            "espacio_inferior": 24
+          }
+        },
+        "pregunta_tiempo": {
+          "type": "pregunta",
+          "settings": {}
+        },
+        "pregunta_correo": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "¿No recibiste el correo de confirmación?",
+            "respuesta": "<p>Revisa tu carpeta de spam o promociones. Si no lo encuentras, escríbenos con el nombre y el correo que usaste en la compra y te ayudamos a ubicar tu pedido.</p>"
+          }
+        },
+        "pregunta_cambios": {
+          "type": "pregunta",
+          "settings": {
+            "pregunta": "¿Puedo modificar o cancelar mi pedido?",
+            "respuesta": "<p>Si tu pedido aún no está en preparación, contáctanos lo antes posible y revisaremos los cambios contigo.</p>"
+          }
+        },
+        "ayuda_contacto": {
+          "type": "ayuda",
+          "settings": {
+            "enlace": "shopify://pages/contacto"
+          }
+        }
+      },
+      "block_order": [
+        "etiqueta_hero",
+        "titulo_hero",
+        "texto_hero",
+        "boton_mi_cuenta",
+        "boton_whatsapp",
+        "titulo_pasos",
+        "paso_correo",
+        "paso_cuenta",
+        "paso_estado",
+        "titulo_estados",
+        "estado_recibido",
+        "estado_preparacion",
+        "estado_camino",
+        "estado_entregado",
+        "titulo_faq",
+        "pregunta_tiempo",
+        "pregunta_correo",
+        "pregunta_cambios",
+        "ayuda_contacto"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
