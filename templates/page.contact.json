@@ -194,6 +194,7 @@
             "icon": "clock",
             "title": "Delivery",
             "value": "Tucacas, estado Falcón",
+            "map_address": "2054, Tucacas, Falcón, Venezuela",
             "description": "Entregas a domicilio o retiro en tienda.",
             "link_text": "",
             "link_url": "",
