@@ -21,7 +21,7 @@
     badRequest: 'Revisa que tus datos estén correctos e intenta de nuevo.',
     forbidden: 'No pudimos procesar tu registro en este momento. Intenta más tarde.',
     notFound: 'Esta promoción no está disponible en este momento.',
-    conflict: 'Este correo ya está registrado y ya recibió su cupón de bienvenida. El cupón es válido una sola vez por correo.',
+    conflict: 'Ya has solicitado un cupón para esta promoción.',
     rateLimit: 'Hiciste demasiados intentos. Espera unos minutos e intenta de nuevo.',
     server: 'Tuvimos un problema de nuestro lado. Intenta de nuevo en unos minutos.',
     unknown: 'Ocurrió un error inesperado. Intenta de nuevo.',
