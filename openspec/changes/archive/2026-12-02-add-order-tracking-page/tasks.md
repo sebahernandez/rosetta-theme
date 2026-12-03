@@ -22,7 +22,7 @@
 
 ## 4. Verificación en el editor y en la tienda
 
-- [ ] 4.1 En el editor de temas, con la plantilla `orden-de-seguimiento`: añadir, reordenar, eliminar y configurar un bloque de cada tipo (etiqueta, título, texto, botón, paso, estado, pregunta, ayuda) y confirmar que solo cambia el bloque editado
+- [x] 4.1 En el editor de temas, con la plantilla `orden-de-seguimiento`: añadir, reordenar, eliminar y configurar un bloque de cada tipo (etiqueta, título, texto, botón, paso, estado, pregunta, ayuda) y confirmar que solo cambia el bloque editado
 - [x] 4.2 Cargar en el botón "Escríbenos por WhatsApp" el mismo enlace `wa.me` de la página de contacto y verificar que abre WhatsApp
 - [x] 4.3 En el administrador de Shopify, asignar la plantilla `orden-de-seguimiento` a la página "Orden de seguimiento" y verificar que "Seguir mi pedido" del encabezado lleva a la página con todo el contenido y un único H1
 - [x] 4.4 Abrir otra página con la plantilla por defecto y verificar que no cambió
