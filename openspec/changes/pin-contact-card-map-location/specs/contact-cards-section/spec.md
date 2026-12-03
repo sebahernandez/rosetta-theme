@@ -8,14 +8,14 @@ Cada tarjeta SHALL permitir configurar coordenadas fijas (latitud, longitud) par
 
 #### Scenario: Visitante con VPN
 
-- **GIVEN** la tarjeta "Delivery" tiene las coordenadas 10.7888415, -68.3245884
+- **GIVEN** la tarjeta "Delivery" tiene las coordenadas 10.7883439, -68.3245891
 - **WHEN** un visitante abre la página de contacto conectado por VPN desde otro país
 - **THEN** el mapa de la tarjeta muestra el mismo punto en Tucacas que ve un visitante en Venezuela
 
 #### Scenario: Coordenadas con espacios
 
-- **WHEN** el comerciante escribe las coordenadas como "10.7888415, -68.3245884" (con espacio tras la coma)
-- **THEN** el mapa muestra el mismo punto que con "10.7888415,-68.3245884"
+- **WHEN** el comerciante escribe las coordenadas como "10.7883439, -68.3245891" (con espacio tras la coma)
+- **THEN** el mapa muestra el mismo punto que con "10.7883439,-68.3245891"
 
 #### Scenario: Sin coordenadas
 

@@ -9,7 +9,7 @@ El mapa de la tarjeta "Delivery" en la página de contacto se genera a partir de
 - La tarjeta de contacto admite una ubicación fija por coordenadas (latitud, longitud) para el mapa de fondo. Cuando hay coordenadas, el mapa se centra y marca ese punto exacto en lugar de buscar la dirección como texto.
 - La tarjeta admite un enlace propio de Google Maps para la acción del mapa ("Cómo llegar"). Cuando está configurado, la tarjeta abre exactamente esa URL.
 - Sin coordenadas ni enlace propio, la tarjeta mantiene el comportamiento actual (búsqueda por dirección); no hay cambios para tarjetas existentes.
-- La tarjeta "Delivery" de la página de contacto se configura con las coordenadas de ROSETTA MARKET (10.7888415, -68.3245884) y con la URL de la ficha indicada por el comerciante. Este valor es contenido del editor y se carga como excepción de contenido aprobada o desde el editor de temas.
+- La tarjeta "Delivery" de la página de contacto se configura con las coordenadas de ROSETTA MARKET (10.7883439, -68.3245891) y con la URL de la ficha indicada por el comerciante. Este valor es contenido del editor y se carga como excepción de contenido aprobada o desde el editor de temas.
 
 ## Capabilities
 

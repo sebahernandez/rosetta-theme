@@ -7,7 +7,7 @@
 - iframe: `https://maps.google.com/maps?q={{ map_address | url_encode }}&z={{ map_zoom }}&hl=es&output=embed`
 - etiqueta "Cómo llegar": `https://www.google.com/maps/search/?api=1&query={{ map_address | url_encode }}`
 
-Ambas son búsquedas de texto que Google geocodifica con sesgo por región/IP del visitante; ahí nace la diferencia con VPN (ver proposal.md - Why). La URL de ficha que dio el comerciante incluye las coordenadas del local en el tramo `!3d10.7888415!4d-68.3245884` (el par `!3d/!4d` anterior es el centro del pueblo de Tucacas, no del local).
+Ambas son búsquedas de texto que Google geocodifica con sesgo por región/IP del visitante; ahí nace la diferencia con VPN (ver proposal.md - Why). La URL de la ficha "Rosetta Market" que dio el comerciante incluye las coordenadas del local en el tramo `!3d10.7883439!4d-68.3245891` (una primera URL apuntaba a otra ficha y se descartó).
 
 No se crean bloques ni secciones nuevas: solo se amplía el theme block existente. `max_blocks` (12) y el comportamiento responsive de la sección no cambian.
 
@@ -28,7 +28,7 @@ No se crean bloques ni secciones nuevas: solo se amplía el theme block existent
 
 | id | tipo | label | info |
 |----|------|-------|------|
-| `map_coordinates` | `text` | Coordenadas del mapa | "Latitud y longitud, p. ej. 10.7888415,-68.3245884. Fijan el punto exacto del mapa para todos los visitantes (también con VPN). Si quedan vacías, se usa la dirección." |
+| `map_coordinates` | `text` | Coordenadas del mapa | "Latitud y longitud, p. ej. 10.7883439,-68.3245891. Fijan el punto exacto del mapa para todos los visitantes (también con VPN). Si quedan vacías, se usa la dirección." |
 | `map_link_url` | `url` | Enlace de "Cómo llegar" | "URL de Google Maps que se abre al pulsar el mapa. Si queda vacío, se genera desde las coordenadas o la dirección." |
 
 Se ubican tras `map_address`. Sin `default`: el contenido no se hardcodea en el Liquid ni en el schema.

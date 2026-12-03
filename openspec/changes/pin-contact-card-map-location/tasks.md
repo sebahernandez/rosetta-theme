@@ -18,7 +18,7 @@
 ## 3. Contenido de la tarjeta "Delivery" (excepción aprobada)
 
 - [x] 3.1 Pedir aprobación al usuario para configurar la tarjeta "Delivery" de `templates/page.contact.json` (o hacerlo desde el editor de temas y luego `git pull origin develop`); verificar que hay aprobación explícita antes de editar el archivo
-- [x] 3.2 Con aprobación, añadir solo `map_coordinates: "10.7888415,-68.3245884"` y `map_link_url` con la URL de la ficha de ROSETTA MARKET dada por el comerciante; verificar con `git diff templates/page.contact.json` que solo cambian esas dos claves de esa tarjeta
+- [x] 3.2 Con aprobación, añadir solo `map_coordinates: "10.7883439,-68.3245891"` y `map_link_url` con la URL de la ficha de ROSETTA MARKET dada por el comerciante; verificar con `git diff templates/page.contact.json` que solo cambian esas dos claves de esa tarjeta
 
 ## 4. Entrega
 
