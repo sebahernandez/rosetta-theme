@@ -95,7 +95,7 @@
 
   .discount-popup__close:focus-visible,
   .discount-popup__submit:focus-visible,
-  .discount-popup__copy:focus-visible {
+  .discount-popup__done:focus-visible {
     outline: 2px solid var(--dp-accent);
     outline-offset: 2px;
   }
@@ -245,7 +245,7 @@
   }
 
   .discount-popup__submit,
-  .discount-popup__copy {
+  .discount-popup__done {
     min-height: 4.8rem;
     padding: 0 2.4rem;
     border: 0;
@@ -279,33 +279,10 @@
     text-align: center;
   }
 
-  .discount-popup__code-box {
-    display: flex;
-    align-items: stretch;
-    gap: 0.8rem;
-    margin: 2rem 0 1.2rem;
-  }
-
-  .discount-popup__code {
-    flex: 1;
-    display: grid;
-    place-items: center;
-    min-height: 4.8rem;
-    padding: 0 1.4rem;
-    border: 2px dashed var(--dp-text);
-    border-radius: 12px;
-    background: #ffffff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    word-break: break-all;
-    user-select: all;
-  }
-
-  .discount-popup__copy.is-copied {
-    background: var(--dp-success);
+  .discount-popup__email {
     color: var(--dp-text);
+    font-weight: 700;
+    overflow-wrap: anywhere;
   }
 
   .discount-popup [hidden] {
@@ -365,10 +342,6 @@
     .discount-popup__form {
       grid-template-columns: 1fr;
     }
-
-    .discount-popup__code-box {
-      flex-direction: column;
-    }
   }
 </style>
 
@@ -419,7 +392,7 @@
     <div data-discount-popup-step="form">
       <p class="discount-popup__eyebrow">Club Rosetta</p>
       <h2 class="discount-popup__title" id="DiscountPopupTitle">10% de descuento en tu próxima compra</h2>
-      <p class="discount-popup__text">Déjanos tus datos y recibe tu código al instante.</p>
+      <p class="discount-popup__text">Déjanos tus datos y te enviaremos tu código por correo electrónico.</p>
 
       <form class="discount-popup__form" data-discount-popup-form novalidate>
         <div class="discount-popup__field">
@@ -480,15 +453,14 @@
     </div>
 
     <div class="discount-popup__success" data-discount-popup-step="success" hidden>
-      <p class="discount-popup__eyebrow">¡Listo!</p>
-      <h2 class="discount-popup__title">Este es tu código</h2>
-      <p class="discount-popup__text">Úsalo en el checkout para obtener 10% de descuento en tu próxima compra.</p>
-
-      <div class="discount-popup__code-box">
-        <output class="discount-popup__code" data-discount-popup-code></output>
-        <button class="discount-popup__copy" type="button" data-discount-popup-copy>Copiar</button>
-      </div>
-      <p class="discount-popup__text" data-discount-popup-copy-status role="status" aria-live="polite"></p>
+      <p class="discount-popup__eyebrow">¡Gracias, <span data-discount-popup-name></span>!</p>
+      <h2 class="discount-popup__title">Revisa tu correo</h2>
+      <p class="discount-popup__text" role="status">
+        Tu código de 10% de descuento será enviado a
+        <span class="discount-popup__email" data-discount-popup-email></span>.
+        Si no lo ves en unos minutos, revisa tu carpeta de spam.
+      </p>
+      <button class="discount-popup__done" type="button" data-discount-popup-done>Entendido</button>
     </div>
   </div>
 </dialog>
