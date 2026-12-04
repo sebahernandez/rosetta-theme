@@ -21,6 +21,81 @@
     ]
   },
   {
+    "name": "WhatsApp flotante",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Botón de WhatsApp fijo en la esquina inferior de todas las páginas, en computador y móvil."
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_activo",
+        "label": "Mostrar botón de WhatsApp",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_numero",
+        "label": "Número de WhatsApp",
+        "default": "+58 424 794 1114",
+        "info": "Formato internacional con código de país (p. ej. +58 424 794 1114). Espacios, guiones y el 0 tras el 58 se ignoran. Es independiente del número de la página de contacto. Si queda vacío, el botón no se muestra."
+      },
+      {
+        "type": "textarea",
+        "id": "whatsapp_mensaje",
+        "label": "Mensaje inicial",
+        "default": "Hola Rosetta, quiero hacer una consulta.",
+        "info": "Texto que aparece ya escrito al abrir la conversación. Opcional."
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_saludo",
+        "label": "Burbuja de saludo",
+        "default": "¿Necesitas ayuda? Escríbenos",
+        "info": "Se muestra junto al botón unos segundos después de cargar la página. Déjalo vacío para no mostrar la burbuja."
+      },
+      {
+        "type": "range",
+        "id": "whatsapp_retraso_saludo",
+        "label": "Retraso de la burbuja",
+        "min": 0,
+        "max": 15,
+        "step": 1,
+        "unit": "s",
+        "default": 4
+      },
+      {
+        "type": "text",
+        "id": "whatsapp_etiqueta",
+        "label": "Etiqueta del botón",
+        "default": "Chatea con nosotros",
+        "info": "Se despliega al pasar el cursor en computador. Déjalo vacío para no mostrarla."
+      },
+      {
+        "type": "select",
+        "id": "whatsapp_posicion",
+        "label": "Posición",
+        "options": [
+          { "value": "derecha", "label": "Abajo a la derecha" },
+          { "value": "izquierda", "label": "Abajo a la izquierda" }
+        ],
+        "default": "derecha"
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_mostrar_desktop",
+        "label": "Mostrar en computador",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "whatsapp_mostrar_movil",
+        "label": "Mostrar en móvil",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {
