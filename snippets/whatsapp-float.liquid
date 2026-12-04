@@ -1,0 +1,431 @@
+{%- comment -%}
+  Floating WhatsApp button.
+  Rendered on every page from layout/theme.liquid. All content comes from the
+  "WhatsApp flotante" group in Theme settings (config/settings_schema.json).
+  The greeting bubble behavior lives in assets/whatsapp-float.js and only loads
+  when a greeting text is set.
+  Venezuelan numbers written with the national trunk zero (+58 0424...) drop it (58424...),
+  same as blocks/contact-card.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign wa_render = false
+  assign wa_show_desktop = settings.whatsapp_mostrar_desktop
+  assign wa_show_mobile = settings.whatsapp_mostrar_movil
+
+  assign wa_digits = ''
+  assign wa_chars = settings.whatsapp_numero | strip | split: ''
+  for wa_char in wa_chars
+    if '0123456789' contains wa_char
+      assign wa_digits = wa_digits | append: wa_char
+    endif
+  endfor
+  assign wa_country_prefix = wa_digits | slice: 0, 3
+  if wa_country_prefix == '580'
+    assign wa_digits = wa_digits | slice: 3, 20 | prepend: '58'
+  endif
+
+  if settings.whatsapp_activo and wa_digits.size >= 7
+    if wa_show_desktop or wa_show_mobile
+      assign wa_render = true
+    endif
+  endif
+
+  assign wa_url = 'https://wa.me/' | append: wa_digits
+  assign wa_message = settings.whatsapp_mensaje | strip
+  if wa_message != blank
+    assign wa_text = wa_message | url_encode | replace: '+', '%20'
+    assign wa_url = wa_url | append: '?text=' | append: wa_text
+  endif
+
+  assign wa_greeting = settings.whatsapp_saludo | strip
+  assign wa_label = settings.whatsapp_etiqueta | strip
+  assign wa_position = settings.whatsapp_posicion | default: 'derecha'
+  assign wa_aria_label = 'Chatear con ' | append: shop.name | append: ' por WhatsApp (se abre en una ventana nueva)'
+
+  assign wa_classes = 'wa-float wa-float--' | append: wa_position
+  unless wa_show_desktop
+    assign wa_classes = wa_classes | append: ' wa-float--no-desktop'
+  endunless
+  unless wa_show_mobile
+    assign wa_classes = wa_classes | append: ' wa-float--no-movil'
+  endunless
+-%}
+
+{%- if wa_render -%}
+
+{%- if wa_greeting != blank -%}
+  <script src="{{ 'whatsapp-float.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+<style>
+  .wa-float {
+    --wa-bg: #25d366;
+    --wa-bg-hover: #1ebe5a;
+    --wa-fg: #ffffff;
+    --wa-size: 60px;
+    --wa-glyph: 30px;
+    --wa-offset: 24px;
+    --wa-surface: #ffffff;
+    --wa-text: #1a1a1a;
+    --wa-muted: #6b6b6b;
+    --wa-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 12px 28px rgba(37, 211, 102, 0.35);
+    --wa-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.18), 0 18px 36px rgba(37, 211, 102, 0.45);
+    --wa-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 14px 32px rgba(0, 0, 0, 0.16);
+
+    position: fixed;
+    bottom: calc(var(--wa-offset) + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    width: var(--wa-size);
+    height: var(--wa-size);
+    font-family: var(--font-body-family);
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    animation: wa-enter 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s backwards;
+  }
+
+  .wa-float--derecha {
+    right: calc(var(--wa-offset) + env(safe-area-inset-right, 0px));
+  }
+
+  .wa-float--izquierda {
+    left: calc(var(--wa-offset) + env(safe-area-inset-left, 0px));
+  }
+
+  /* Step aside while drawers, menus, search or modals are open. */
+  body.overflow-hidden .wa-float,
+  body.overflow-hidden-mobile .wa-float,
+  body.overflow-hidden-tablet .wa-float {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .wa-float__button {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--wa-bg);
+    color: var(--wa-fg);
+    box-shadow: var(--wa-shadow);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.2s ease;
+  }
+
+  .wa-float__button:hover {
+    background: var(--wa-bg-hover);
+    box-shadow: var(--wa-shadow-hover);
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .wa-float__button:active {
+    transform: scale(0.96);
+  }
+
+  .wa-float__button:focus-visible {
+    outline: 3px solid var(--wa-text);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--wa-surface), var(--wa-shadow-hover);
+  }
+
+  .wa-float__glyph {
+    width: var(--wa-glyph);
+    height: var(--wa-glyph);
+    fill: currentColor;
+  }
+
+  .wa-float__pulse {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--wa-bg);
+    pointer-events: none;
+    animation: wa-pulse 2s cubic-bezier(0.22, 0.61, 0.36, 1) 1.4s 3 backwards;
+    opacity: 0;
+  }
+
+  .wa-float__status {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--wa-surface);
+    border-radius: 50%;
+    background: #00e676;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .wa-float--izquierda .wa-float__status {
+    right: auto;
+    left: 3px;
+  }
+
+  /* Hover label (desktop pointers only). */
+  .wa-float__label {
+    position: absolute;
+    top: 50%;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--wa-surface);
+    color: var(--wa-text);
+    box-shadow: var(--wa-card-shadow);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.25s ease, visibility 0.2s ease;
+  }
+
+  .wa-float--derecha .wa-float__label {
+    right: calc(100% + 14px);
+    transform: translate(8px, -50%);
+  }
+
+  .wa-float--izquierda .wa-float__label {
+    left: calc(100% + 14px);
+    transform: translate(-8px, -50%);
+  }
+
+  @media (hover: hover) and (min-width: 750px) {
+    .wa-float__button:hover .wa-float__label,
+    .wa-float__button:focus-visible .wa-float__label {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+    }
+  }
+
+  /* Greeting bubble. */
+  .wa-float__bubble {
+    position: absolute;
+    bottom: calc(100% + 16px);
+    width: max-content;
+    max-width: min(300px, calc(100vw - 2 * var(--wa-offset)));
+    border-radius: 16px;
+    background: var(--wa-surface);
+    color: var(--wa-text);
+    box-shadow: var(--wa-card-shadow);
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .wa-float__bubble[hidden] {
+    display: none;
+  }
+
+  .wa-float__bubble.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .wa-float--derecha .wa-float__bubble {
+    right: 0;
+    transform-origin: bottom right;
+  }
+
+  .wa-float--izquierda .wa-float__bubble {
+    left: 0;
+    transform-origin: bottom left;
+  }
+
+  .wa-float__bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    background: var(--wa-surface);
+    transform: rotate(45deg);
+    border-radius: 0 0 3px 0;
+  }
+
+  .wa-float--derecha .wa-float__bubble::after {
+    right: calc(var(--wa-size) / 2 - 6px);
+  }
+
+  .wa-float--izquierda .wa-float__bubble::after {
+    left: calc(var(--wa-size) / 2 - 6px);
+  }
+
+  .wa-float__bubble-text {
+    position: relative;
+    z-index: 1;
+    display: block;
+    padding: 14px 44px 14px 16px;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+    border-radius: inherit;
+  }
+
+  .wa-float__bubble-text:hover {
+    color: inherit;
+  }
+
+  .wa-float__bubble-text:focus-visible {
+    outline: 3px solid var(--wa-text);
+    outline-offset: 2px;
+  }
+
+  .wa-float__bubble-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--wa-muted);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .wa-float__bubble-close:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--wa-text);
+  }
+
+  .wa-float__bubble-close:focus-visible {
+    outline: 3px solid var(--wa-text);
+    outline-offset: 1px;
+  }
+
+  .wa-float__bubble-close svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  @media (max-width: 749px) {
+    .wa-float {
+      --wa-size: 56px;
+      --wa-glyph: 28px;
+      --wa-offset: 16px;
+    }
+
+    .wa-float--no-movil {
+      display: none;
+    }
+  }
+
+  @media (min-width: 750px) {
+    .wa-float--no-desktop {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wa-float,
+    .wa-float__pulse {
+      animation: none;
+    }
+
+    .wa-float__button,
+    .wa-float__label,
+    .wa-float__bubble {
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .wa-float__button:hover,
+    .wa-float__button:active {
+      transform: none;
+    }
+
+    .wa-float__bubble {
+      transform: none;
+    }
+
+    .wa-float--derecha .wa-float__label,
+    .wa-float--izquierda .wa-float__label {
+      transform: translateY(-50%);
+    }
+  }
+
+  @media print {
+    .wa-float {
+      display: none;
+    }
+  }
+
+  @keyframes wa-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.6) translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes wa-pulse {
+    0% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+</style>
+
+<div class="{{ wa_classes }}" data-wa-float data-delay="{{ settings.whatsapp_retraso_saludo | default: 0 }}">
+  {%- if wa_greeting != blank -%}
+    <div class="wa-float__bubble" data-wa-bubble hidden>
+      <a
+        class="wa-float__bubble-text"
+        href="{{ wa_url }}"
+        target="_blank"
+        rel="noopener"
+      >
+        {{- wa_greeting | escape -}}
+      </a>
+      <button type="button" class="wa-float__bubble-close" aria-label="Cerrar mensaje" data-wa-close>
+        <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+          <path d="M2 2l10 10M12 2L2 12"></path>
+        </svg>
+      </button>
+    </div>
+  {%- endif -%}
+
+  <a
+    class="wa-float__button"
+    href="{{ wa_url }}"
+    target="_blank"
+    rel="noopener"
+    aria-label="{{ wa_aria_label | escape }}"
+  >
+    <span class="wa-float__pulse" aria-hidden="true"></span>
+    <svg class="wa-float__glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.15.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.22-.16-.47-.28Z"></path>
+    </svg>
+    <span class="wa-float__status" aria-hidden="true"></span>
+    {%- if wa_label != blank -%}
+      <span class="wa-float__label" aria-hidden="true">{{ wa_label | escape }}</span>
+    {%- endif -%}
+  </a>
+</div>
+{%- endif -%}
